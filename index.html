@@ -665,7 +665,7 @@ function spin(){if(W.busy)return;W.busy=true;$('wSpin').disabled=true;$('wDone')
  setTimeout(()=>{W.busy=false;W.cur=W.list[k];const q=QUESTS[W.cur];$('wName').textContent=q[0];$('wText').textContent=q[1];$('wRes').classList.add('on');
   $('wSpin').disabled=false;$('wSpin').textContent='Spin again';$('wDone').hidden=false;$('wDone').disabled=false;$('wDone').textContent='Mark done'},matchMedia('(prefers-reduced-motion: reduce)').matches?50:4300)}
 $('wSpin').onclick=spin;$('wSvg').onclick=spin;
-$('wDone').onclick=()=>{if(W.cur===null)return;const q=qLoad();q.push({bar:W.bar.name,name:QUESTS[W.cur][0],t:Date.now()});qSave(q);$('wDone').disabled=true;$('wDone').textContent='Done';wList();renderCard();toast('Side quest complete: '+QUESTS[W.cur][0])};
+$('wDone').onclick=()=>{if(W.cur===null)return;const q=qLoad();q.push({bar:W.bar.name,name:QUESTS[W.cur][0],t:Date.now()});qSave(q);$('wheel').classList.remove('on');wList();renderCard();toast('Side quest complete: '+QUESTS[W.cur][0])};
 $('wX').onclick=()=>$('wheel').classList.remove('on');
 $('wheel').onclick=e=>{if(e.target.id==='wheel')$('wheel').classList.remove('on')};
 
