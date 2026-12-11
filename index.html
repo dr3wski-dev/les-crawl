@@ -114,10 +114,17 @@ button{cursor:pointer;touch-action:manipulation}
 .addr{padding:14px 16px 4px;border-top:1px solid var(--line);margin-top:14px}
 .addr .lbl{font-size:12px;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.grid button{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--fill);font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px}
-.grid button:active{transform:scale(.97)}
-.grid button i{width:9px;height:9px;border-radius:50%;flex:none}
-.grid button.water{color:#2f7fd6}
+.grid button{position:relative;height:76px;border-radius:14px;border:1px solid var(--line);background:var(--fill);color:var(--ink);font-weight:600;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;transition:transform .08s}
+.grid button:active{transform:scale(.96)}
+.grid button .ic{width:28px;height:28px;fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.grid button .n{position:absolute;top:6px;right:6px;min-width:20px;height:20px;border-radius:10px;padding:0 6px;background:var(--c);color:#fff;font-size:12px;font-weight:700;line-height:20px;display:none}
+.grid button .n.on{display:block}
+.grid button .tw{position:absolute;top:7px;left:7px;width:16px;height:16px;fill:none;stroke:var(--sub);stroke-width:2;stroke-linecap:round;display:none}
+.grid.timed button:not([data-t=Water]) .tw{display:block}
+.grid button.pop{animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.06)}}
+.addr .where{margin:0 0 4px}.addr .grid{margin-top:10px}
+#card .dwrap{display:flex;flex-direction:column}#card .dwrap .camtog{order:-1}
 .where{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--sub)}
 .where select{flex:1;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--fill);padding:0 10px;font-size:16px;color:var(--ink)}
 #log{list-style:none;margin:12px 0 0;padding:0 8px 8px;border-top:1px solid var(--line)}
@@ -136,12 +143,11 @@ button{cursor:pointer;touch-action:manipulation}
   <div class="scrl">
     <div class="sum"><span class="big" id="dTotal">0</span><span class="unit" id="dUnit">drinks</span></div>
     <div class="meta" id="dMeta">Nothing logged yet.</div>
-    <div class="chips" id="dChips"></div>
     <div class="addr">
       <div class="lbl">Log a drink</div>
+      <label class="where">Logging at <select id="dWhere"></select></label>
+      <label class="camtog"><input type="checkbox" id="dCam"><span>Chug timer<small>Tap a drink to time it on camera</small></span></label>
       <div class="grid" id="dGrid"></div>
-      <label class="camtog"><input type="checkbox" id="dCam"><span>Time it on camera<small>Opens a chug timer before logging</small></span></label>
-      <label class="where">At <select id="dWhere"></select></label>
     </div>
     <ul id="log"></ul>
   </div>
@@ -171,8 +177,8 @@ button{cursor:pointer;touch-action:manipulation}
   <div class="here" id="cHere"></div>
   <div class="acts"><button class="p" id="cLog">Log a drink here</button><a class="s" id="cDir" target="_blank" rel="noopener">Directions</a></div>
   <div class="acts2"><button id="cQuest">Spin for a side quest</button></div>
-  <div class="grid" id="cGrid"></div>
-  <label class="camtog"><input type="checkbox" id="cCam"><span>Time it on camera<small>Opens a chug timer before logging</small></span></label>
+  <div class="dwrap"><div class="grid" id="cGrid"></div>
+  <label class="camtog"><input type="checkbox" id="cCam"><span>Chug timer<small>Tap a drink to time it on camera</small></span></label></div>
 </div>
 
 <style>
@@ -186,6 +192,7 @@ button{cursor:pointer;touch-action:manipulation}
 @media(max-width:600px){body.card #mctl{bottom:calc(var(--ch,190px) + 20px + env(safe-area-inset-bottom))}}
 #toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-80px);z-index:30;border-radius:22px;padding:10px 16px;font-weight:600;font-size:14px;transition:transform .25s;white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
 #toast.on{transform:translate(-50%,0)}
+#toast button{border:0;background:none;color:var(--acc);font-weight:700;font-size:14px;margin-left:12px;padding:0}
 </style>
 <div id="mctl">
   <div class="grp glass"><button id="compass" aria-label="Reset to north"><svg viewBox="0 0 24 24"><path d="M12 3l3.5 9h-7z" fill="#e5484d"/><path d="M12 21l-3.5-9h7z" fill="currentColor" opacity=".45"/></svg></button><button id="dim" aria-label="Toggle 3D">2D</button></div>
@@ -535,12 +542,22 @@ const alc=()=>LOG.filter(x=>x.type!=='Water');
 const countAt=n=>alc().filter(x=>x.bar===n).length;
 function addDrink(type,bar,extra){if(dayKey()!==curKey)load();LOG.push({t:Date.now(),type,bar:bar||null,...(extra||{})});store();renderAll();
  if(extra&&extra.secs){toast(`${type} in ${extra.secs.toFixed(2)} s${bar?' at '+bar:''}${extra.clip?' · clip saved':''}`);return}
- toast(type==='Water'?'Water logged. Nice pacing.':`${type} logged${bar?' at '+bar:''} · ${alc().length} tonight`)}
+ const ent=LOG[LOG.length-1];
+ toast(type==='Water'?'Water logged. Nice pacing.':`${type} logged${bar?' at '+bar:''} · ${alc().length} tonight`,()=>{const i=LOG.indexOf(ent);if(i<0)return;LOG.splice(i,1);store();renderAll();toast(type+' removed')})}
 const fmtT=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 function ago(t){const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':Math.floor(m/60)+' hr '+(m%60)+' min ago'}
-$('dGrid').innerHTML=TYPES.map(([n,c])=>`<button data-t="${n}" class="${n==='Water'?'water':''}"><i style="background:${c}"></i>${n}</button>`).join('');
+const ICON={Beer:'<path d="M5 8h10v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M15 11h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2"/><path d="M5 8a2.5 2.5 0 0 1 2.5-3 3 3 0 0 1 5 0A2.5 2.5 0 0 1 15 8"/><path d="M8.5 11.5v6M11.5 11.5v6"/>',
+ Cocktail:'<path d="M4 5h16l-8 8.5z"/><path d="M12 13.5V20M8 20h8M7 8h10"/><circle cx="17.5" cy="3.5" r="1.5"/>',
+ Shot:'<path d="M6 5h12l-1.6 15H7.6z"/><path d="M7 11h10"/>',
+ Wine:'<path d="M8 3h8v5a4 4 0 0 1-8 0z"/><path d="M12 12v8M8.5 20h7M8.2 6.5h7.6"/>',
+ Seltzer:'<rect x="7" y="4" width="10" height="17" rx="2"/><path d="M7 7.5h10M7 17.5h10"/><circle cx="12" cy="11" r="1"/><circle cx="10.5" cy="14" r=".8"/>',
+ Water:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>'};
+$('dGrid').innerHTML=TYPES.map(([n,c])=>`<button data-t="${n}" style="--c:${c}"><svg class="tw" viewBox="0 0 24 24"><circle cx="12" cy="14" r="7"/><path d="M12 14V11M10 3h4M12 3v4"/></svg><svg class="ic" viewBox="0 0 24 24">${ICON[n]}</svg><span>${n}</span><b class="n"></b></button>`).join('');
+function setCounts(g,f){$(g).querySelectorAll('button').forEach(b=>{const k=LOG.filter(x=>x.type===b.dataset.t&&f(x)).length,n=b.querySelector('.n');n.textContent=k;n.classList.toggle('on',k>0)})}
+const pop=b=>{b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')};
+const syncTimed=()=>['dGrid','cGrid'].forEach(g=>$(g).classList.toggle('timed',$('dCam').checked));
 $('cGrid').innerHTML=$('dGrid').innerHTML;
-$('dGrid').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(camOn()&&b.dataset.t!=='Water')openCam(b.dataset.t,$('dWhere').value);else addDrink(b.dataset.t,$('dWhere').value)};
+$('dGrid').onclick=e=>{const b=e.target.closest('button');if(!b)return;pop(b);if(camOn()&&b.dataset.t!=='Water')openCam(b.dataset.t,$('dWhere').value);else addDrink(b.dataset.t,$('dWhere').value)};
 $('cGrid').onclick=e=>{const b=e.target.closest('button');if(b&&sel){if(camOn()&&b.dataset.t!=='Water')openCam(b.dataset.t,sel.name);else addDrink(b.dataset.t,sel.name);$('cGrid').classList.remove('on');$('cLog').textContent='Log another'}};
 $('dWhere').innerHTML='<option value="">No bar</option>'+[...BARS].sort((a,b)=>a.name.localeCompare(b.name)).map(b=>`<option>${esc(b.name)}</option>`).join('');
 $('log').onclick=e=>{const pl=e.target.closest('.play');if(pl){playClip(LOG[+pl.dataset.k]);return}const b=e.target.closest('.rm');if(!b)return;const x=LOG[+b.dataset.k];if(x&&x.clip)DB.del(x.clip);LOG.splice(+b.dataset.k,1);store();renderAll()};
@@ -550,7 +567,7 @@ function renderDrinks(){const a=alc(),w=LOG.length-a.length;
  const d=new Date(Date.now()-6*3600e3);$('dDate').textContent=d.toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'});
  const lastA=a[a.length-1];const bars=new Set(a.map(x=>x.bar).filter(Boolean)).size;
  $('dMeta').textContent=LOG.length?[lastA?'Last drink '+ago(lastA.t):'',bars?bars+(bars===1?' bar':' bars'):'',w?w+(w===1?' water':' waters'):'',bestTime()?'Fastest '+bestTime().toFixed(2)+' s':''].filter(Boolean).join(' · '):'Nothing logged yet. Tap a drink below.';
- $('dChips').innerHTML=TYPES.map(([n])=>{const k=LOG.filter(x=>x.type===n).length;return k?`<span>${n} <b>${k}</b></span>`:''}).join('');
+ setCounts('dGrid',()=>true);
  $('log').innerHTML=LOG.length?LOG.map((x,k)=>({x,k})).reverse().map(({x,k})=>`<li class="${x.clip?'v':''}"><span class="tm">${fmtT(x.t)}</span><span class="what">${esc(x.type)}${x.secs?`<span class="tm2">${x.secs.toFixed(2)} s</span>`:''}${x.bar?`<span class="at">${esc(x.bar)}</span>`:''}</span>${x.clip?`<button class="play" data-k="${k}" aria-label="Play clip"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg></button>`:''}<button class="rm" data-k="${k}" aria-label="Remove">×</button></li>`).join(''):'<li class="empty">Your log for tonight shows up here.</li>'}
 
 /* ---------- chug cam (all local: IndexedDB on this device) ---------- */
@@ -559,8 +576,8 @@ const DB=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{try{const r=in
  return{put:(k,v)=>tx('readwrite',s=>s.put(v,k)),get:k=>tx('readonly',s=>s.get(k)),del:k=>tx('readwrite',s=>s.delete(k)).catch(()=>{})}})();
 const camOn=()=>$('dCam').checked;
 let camPref=false;try{camPref=localStorage.getItem('lescrawl.cam')==='1'}catch(e){}
-$('dCam').checked=$('cCam').checked=camPref;
-['dCam','cCam'].forEach(id=>$(id).onchange=e=>{$('dCam').checked=$('cCam').checked=e.target.checked;try{localStorage.setItem('lescrawl.cam',e.target.checked?'1':'0')}catch(_){}});
+$('dCam').checked=$('cCam').checked=camPref;syncTimed();
+['dCam','cCam'].forEach(id=>$(id).onchange=e=>{$('dCam').checked=$('cCam').checked=e.target.checked;syncTimed();try{localStorage.setItem('lescrawl.cam',e.target.checked?'1':'0')}catch(_){}});
 const C={facing:'user',type:'',bar:'',stream:null,rec:null,chunks:[],blob:null,secs:0,t0:0,raf:0,url:'',live:false,state:''};
 const fmtS=s=>s.toFixed(2);
 function camT(s){$('camT').innerHTML=fmtS(s)+'<small>s</small>'}
@@ -671,11 +688,11 @@ function select(b,fly){sel=b;pinEls.forEach(el=>el.classList.toggle('sel',b&&+el
  $('card').classList.add('on');document.body.classList.add('card');document.body.style.setProperty('--ch',$('card').offsetHeight+'px');
  if(fly){const d=Math.min(view.d,520),off=innerWidth<600?d*.16:0;flyTo({x:b.u+Math.sin(view.yaw)*off,z:-b.v+Math.cos(view.yaw)*off,d})}
  renderList();dirty=1}
-function renderCard(){if(!sel)return;const n=countAt(sel.name),bt=bestTime(sel.name);const qd=qLoad().filter(x=>x.bar===sel.name).length;$('cHere').textContent=[n?`${n} ${n===1?'drink':'drinks'} here tonight`:'',bt?'fastest '+bt.toFixed(2)+' s':'',qd?qd+(qd===1?' side quest':' side quests')+' done':''].filter(Boolean).join(' · ')}
+function renderCard(){if(!sel)return;setCounts('cGrid',x=>x.bar===sel.name);const n=countAt(sel.name),bt=bestTime(sel.name);const qd=qLoad().filter(x=>x.bar===sel.name).length;$('cHere').textContent=[n?`${n} ${n===1?'drink':'drinks'} here tonight`:'',bt?'fastest '+bt.toFixed(2)+' s':'',qd?qd+(qd===1?' side quest':' side quests')+' done':''].filter(Boolean).join(' · ')}
 $('cX').onclick=()=>select(null);
 $('cLog').onclick=()=>$('cGrid').classList.toggle('on');
 $('cQuest').onclick=()=>{if(sel)openWheel(sel)};
-let tt;function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+let tt;function toast(s,undo){const t=$('toast');t.textContent=s;if(undo){const u=document.createElement('button');u.textContent='Undo';u.onclick=()=>{clearTimeout(tt);t.classList.remove('on');undo()};t.appendChild(u)}t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),undo?4000:2200)}
 function renderAll(){renderDrinks();renderList();renderCard();pinEls.forEach(el=>{const n=countAt(BARS[+el.dataset.i].name),c=el.querySelector('.ct');c.hidden=!n;c.textContent=n});dirty=1}
 addEventListener('keydown',e=>{if(e.key==='Escape'){if($('wheel').classList.contains('on')){$('wheel').classList.remove('on');return}if($('cam').classList.contains('on')){closeCam();return}closePanels();select(null)}});
 setInterval(()=>{if(dayKey()!==curKey){load();renderAll()}else if($('pDrinks').classList.contains('on'))renderDrinks()},30000);
