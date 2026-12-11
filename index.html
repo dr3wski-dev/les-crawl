@@ -147,7 +147,7 @@ button{cursor:pointer;touch-action:manipulation}
     <div class="sum"><span class="big" id="dTotal">0</span><span class="unit" id="dUnit">drinks</span></div>
     <div class="meta" id="dMeta">Nothing logged yet.</div>
     <div class="addr">
-      <div class="lbl">Log a drink</div>
+      <div class="lbl">Log a drink · photo required</div>
       <label class="where">Logging at <select id="dWhere"></select></label>
       <label class="camtog"><input type="checkbox" id="dCam"><span>Chug timer<small>Tap a drink to time it on camera</small></span></label>
       <div class="grid" id="dGrid"></div>
@@ -224,6 +224,14 @@ button{cursor:pointer;touch-action:manipulation}
 #cam.on{display:block}
 #cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
 #cam video.mir{transform:scaleX(-1)}
+#cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:none}
+#cam img.on{display:block}
+#cam.photo .ct{display:none}
+#cam .cb .big.shut{background:#fff;box-shadow:inset 0 0 0 4px #111}
+#log li.p{grid-template-columns:58px 1fr 44px 40px}
+#log li.p.v{grid-template-columns:58px 1fr 44px 40px 40px}
+#log .ph{width:44px;height:44px;border:0;border-radius:10px;padding:0;overflow:hidden;background:var(--fill)}
+#log .ph img{width:100%;height:100%;object-fit:cover;display:block}
 #cam .shade{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.55),transparent 28%,transparent 62%,rgba(0,0,0,.7));pointer-events:none}
 #cam .ctop{position:absolute;top:calc(12px + env(safe-area-inset-top));left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 #cam .cl{font-size:15px;font-weight:600}#cam .cl small{display:block;font-weight:400;opacity:.8;font-size:13px}
@@ -278,6 +286,7 @@ button{cursor:pointer;touch-action:manipulation}
 </div>
 <div id="cam" role="dialog" aria-label="Chug timer">
   <video id="camV" playsinline muted autoplay></video>
+  <img id="camI" alt="">
   <div class="shade"></div>
   <div class="ctop"><div class="cl" id="camLbl"></div><button class="cx" id="camX" aria-label="Close">×</button></div>
   <div class="rec"><i></i>REC</div>
@@ -285,6 +294,7 @@ button{cursor:pointer;touch-action:manipulation}
   <div class="cm" id="camMsg"></div>
   <div class="cb" id="camBot"></div>
   <input type="file" id="camFile" accept="video/*" capture="user" hidden>
+  <input type="file" id="camPhoto" accept="image/*" capture="user" hidden>
 </div>
 
 
@@ -695,7 +705,7 @@ const countAt=n=>alc().filter(x=>x.bar===n).length;
 function addDrink(type,bar,extra){if(dayKey()!==curKey)load();LOG.push({t:Date.now(),type,bar:bar||null,...(extra||{})});store();renderAll();
  if(extra&&extra.secs){toast(`${type} in ${extra.secs.toFixed(2)} s${bar?' at '+bar:''}${extra.clip?' · clip saved':''}`);return}
  const ent=LOG[LOG.length-1];
- toast(type==='Water'?'Water logged. Nice pacing.':`${type} logged${bar?' at '+bar:''} · ${alc().length} tonight`,()=>{const i=LOG.indexOf(ent);if(i<0)return;LOG.splice(i,1);store();renderAll();toast(type+' removed')})}
+ toast(type==='Water'?'Water logged. Nice pacing.':`${type} logged${bar?' at '+bar:''} · ${alc().length} tonight`,()=>{const i=LOG.indexOf(ent);if(i<0)return;LOG.splice(i,1);if(ent.photo)DB.del(ent.photo);store();renderAll();toast(type+' removed')})}
 const fmtT=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 function ago(t){const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':Math.floor(m/60)+' hr '+(m%60)+' min ago'}
 const ICON={Beer:'<path d="M5 8h10v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M15 11h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2"/><path d="M5 8a2.5 2.5 0 0 1 2.5-3 3 3 0 0 1 5 0A2.5 2.5 0 0 1 15 8"/><path d="M8.5 11.5v6M11.5 11.5v6"/>',
@@ -709,19 +719,20 @@ function setCounts(g,f){$(g).querySelectorAll('button').forEach(b=>{const k=LOG.
 const pop=b=>{b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')};
 const syncTimed=()=>['dGrid','cGrid'].forEach(g=>$(g).classList.toggle('timed',$('dCam').checked));
 $('cGrid').innerHTML=$('dGrid').innerHTML;
-$('dGrid').onclick=e=>{const b=e.target.closest('button');if(!b)return;pop(b);if(camOn()&&b.dataset.t!=='Water')openCam(b.dataset.t,$('dWhere').value);else addDrink(b.dataset.t,$('dWhere').value)};
-$('cGrid').onclick=e=>{const b=e.target.closest('button');if(b&&sel){if(camOn()&&b.dataset.t!=='Water')openCam(b.dataset.t,sel.name);else addDrink(b.dataset.t,sel.name);$('cGrid').classList.remove('on');$('cLog').textContent='Log another'}};
+$('dGrid').onclick=e=>{const b=e.target.closest('button');if(!b)return;pop(b);if(camOn()&&b.dataset.t!=='Water')openCam(b.dataset.t,$('dWhere').value);else openPhoto(b.dataset.t,$('dWhere').value)};
+$('cGrid').onclick=e=>{const b=e.target.closest('button');if(b&&sel){if(camOn()&&b.dataset.t!=='Water')openCam(b.dataset.t,sel.name);else openPhoto(b.dataset.t,sel.name);$('cGrid').classList.remove('on');$('cLog').textContent='Log another'}};
 {const o=L=>L.sort((a,b)=>a.name.localeCompare(b.name)).map(b=>`<option>${esc(b.name)}</option>`).join('');
  $('dWhere').innerHTML='<option value="">No bar</option><optgroup label="The crawl">'+o(BARS.filter(b=>!b.xtra))+'</optgroup><optgroup label="Off the crawl">'+o(BARS.filter(b=>b.xtra))+'</optgroup>'}
-$('log').onclick=e=>{const pl=e.target.closest('.play');if(pl){playClip(LOG[+pl.dataset.k]);return}const b=e.target.closest('.rm');if(!b)return;const x=LOG[+b.dataset.k];if(x&&x.clip)DB.del(x.clip);LOG.splice(+b.dataset.k,1);store();renderAll()};
-$('dClear').onclick=()=>{const b=$('dClear');if(b.dataset.c){LOG.forEach(x=>{if(x.clip)DB.del(x.clip)});LOG=[];store();renderAll();b.textContent='Clear tonight';delete b.dataset.c}else{b.dataset.c=1;b.textContent='Tap again to clear';setTimeout(()=>{b.textContent='Clear tonight';delete b.dataset.c},3000)}};
+$('log').onclick=e=>{const ph=e.target.closest('.ph');if(ph){viewPhoto(LOG[+ph.dataset.k]);return}const pl=e.target.closest('.play');if(pl){playClip(LOG[+pl.dataset.k]);return}const b=e.target.closest('.rm');if(!b)return;const x=LOG[+b.dataset.k];if(x&&x.clip)DB.del(x.clip);if(x&&x.photo)DB.del(x.photo);LOG.splice(+b.dataset.k,1);store();renderAll()};
+$('dClear').onclick=()=>{const b=$('dClear');if(b.dataset.c){LOG.forEach(x=>{if(x.clip)DB.del(x.clip);if(x.photo)DB.del(x.photo)});LOG=[];store();renderAll();b.textContent='Clear tonight';delete b.dataset.c}else{b.dataset.c=1;b.textContent='Tap again to clear';setTimeout(()=>{b.textContent='Clear tonight';delete b.dataset.c},3000)}};
 function renderDrinks(){const a=alc(),w=LOG.length-a.length;
  $('nDrinks').textContent=a.length;$('dTotal').textContent=a.length;$('dUnit').textContent=a.length===1?'drink':'drinks';
  const d=new Date(Date.now()-6*3600e3);$('dDate').textContent=d.toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'});
  const lastA=a[a.length-1];const bars=new Set(a.map(x=>x.bar).filter(Boolean)).size;
  $('dMeta').textContent=LOG.length?[lastA?'Last drink '+ago(lastA.t):'',bars?bars+(bars===1?' bar':' bars'):'',w?w+(w===1?' water':' waters'):'',bestTime()?'Fastest '+bestTime().toFixed(2)+' s':''].filter(Boolean).join(' · '):'Nothing logged yet. Tap a drink below.';
  setCounts('dGrid',()=>true);
- $('log').innerHTML=LOG.length?LOG.map((x,k)=>({x,k})).reverse().map(({x,k})=>`<li class="${x.clip?'v':''}"><span class="tm">${fmtT(x.t)}</span><span class="what">${esc(x.type)}${x.secs?`<span class="tm2">${x.secs.toFixed(2)} s</span>`:''}${x.bar?`<span class="at">${esc(x.bar)}</span>`:''}</span>${x.clip?`<button class="play" data-k="${k}" aria-label="Play clip"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg></button>`:''}<button class="rm" data-k="${k}" aria-label="Remove">×</button></li>`).join(''):'<li class="empty">Your log for tonight shows up here.</li>'}
+ $('log').innerHTML=LOG.length?LOG.map((x,k)=>({x,k})).reverse().map(({x,k})=>`<li class="${x.clip?'v':''} ${x.photo?'p':''}"><span class="tm">${fmtT(x.t)}</span><span class="what">${esc(x.type)}${x.secs?`<span class="tm2">${x.secs.toFixed(2)} s</span>`:''}${x.bar?`<span class="at">${esc(x.bar)}</span>`:''}</span>${x.photo?`<button class="ph" data-k="${k}" aria-label="View photo"><img data-p="${esc(x.photo)}" alt=""></button>`:''}${x.clip?`<button class="play" data-k="${k}" aria-label="Play clip"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg></button>`:''}<button class="rm" data-k="${k}" aria-label="Remove">×</button></li>`).join(''):'<li class="empty">Your log for tonight shows up here.</li>';loadThumbs()}
+const PU={};function loadThumbs(){document.querySelectorAll('#log img[data-p]').forEach(async im=>{const k=im.dataset.p;if(!PU[k]){try{const b=await DB.get(k);if(!b)return;PU[k]=URL.createObjectURL(b)}catch(e){return}}im.src=PU[k]})}
 
 /* ---------- chug cam (all local: IndexedDB on this device) ---------- */
 const DB=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('lescrawl',1);r.onupgradeneeded=()=>r.result.createObjectStore('clips');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
@@ -740,7 +751,7 @@ function setVideo(src,{mirror,controls,muted=true}={}){const v=$('camV');v.pause
  if(src instanceof MediaStream)v.srcObject=src;else if(src)v.src=src;v.classList.toggle('mir',!!mirror);v.controls=!!controls;v.loop=!controls&&!(src instanceof MediaStream);v.muted=muted;if(src)v.play().catch(()=>{})}
 function stopStream(){if(C.stream){C.stream.getTracks().forEach(t=>t.stop());C.stream=null}}
 function freeUrl(){if(C.url){URL.revokeObjectURL(C.url);C.url=''}}
-async function openCam(type,bar){Object.assign(C,{type,bar:bar||'',blob:null,secs:0});
+async function openCam(type,bar){Object.assign(C,{type,bar:bar||'',blob:null,secs:0,frame:null});$('cam').classList.remove('photo');setPhoto(null);
  $('camLbl').innerHTML=`${esc(type)}<small>${bar?esc(bar):'No bar picked'}</small>`;camT(0);$('cam').classList.add('on');$('cam').classList.remove('recording');
  $('camMsg').textContent='Starting camera…';bot('');setVideo(null);
  try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder)throw 0;
@@ -752,11 +763,12 @@ async function getCam(){stopStream();
  C.stream=await Promise.race([navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:C.facing}},audio:false}),new Promise((_,r)=>setTimeout(()=>r(0),6000))]);
  const tr=C.stream.getVideoTracks()[0];try{const cap=tr.getCapabilities&&tr.getCapabilities();if(cap&&cap.zoom)await tr.applyConstraints({advanced:[{zoom:cap.zoom.min}]})}catch(e){}
  setVideo(C.stream,{mirror:C.facing==='user'})}
-async function flipCam(){if(C.state!=='ready')return;const old=C.facing;C.facing=old==='user'?'environment':'user';$('camMsg').textContent='Switching camera…';
- try{await getCam()}catch(e){C.facing=old;try{await getCam()}catch(_){stopStream();C.live=false;return noCam()}}
- liveReady()}
+async function flipCam(){if(C.state!=='ready'&&C.state!=='photo')return;const ph=C.state==='photo',old=C.facing;C.facing=old==='user'?'environment':'user';$('camMsg').textContent='Switching camera…';
+ try{await getCam()}catch(e){C.facing=old;try{await getCam()}catch(_){stopStream();C.live=false;return ph?photoNoCam():noCam()}}
+ ph?photoReady():liveReady()}
 function liveReady(){C.state='ready';$('camMsg').textContent='Tap start, then drink. Tap stop the second the glass is empty.';camT(0);
- bot('<span class="sp"></span><button class="big" id="cGoB">Start</button><button class="flip" id="cFlB" aria-label="Flip camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="M9 13a3 3 0 0 1 5.2-2M15 13a3 3 0 0 1-5.2 2"/><path d="M14.5 9.5v1.7h-1.7M9.5 16.5v-1.7h1.7"/></svg></button>');$('cGoB').onclick=()=>countdown(startLive);$('cFlB').onclick=flipCam}
+ bot('<span class="sp"></span><button class="big" id="cGoB">Start</button>'+FLIPB);$('cGoB').onclick=()=>countdown(startLive);$('cFlB').onclick=flipCam}
+const FLIPB='<button class="flip" id="cFlB" aria-label="Flip camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="M9 13a3 3 0 0 1 5.2-2M15 13a3 3 0 0 1-5.2 2"/><path d="M14.5 9.5v1.7h-1.7M9.5 16.5v-1.7h1.7"/></svg></button>';
 function countdown(then){C.state='count';bot('');$('camMsg').textContent='Get ready';let n=3;$('camT').textContent=n;
  const iv=setInterval(()=>{n--;if(n>0)$('camT').textContent=n;else{clearInterval(iv);if(C.state==='count')then()}},800);C.iv=iv}
 function startLive(){C.chunks=[];const mt=['video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m));
@@ -764,7 +776,7 @@ function startLive(){C.chunks=[];const mt=['video/mp4','video/webm;codecs=vp9','
  if(C.rec){C.rec.ondataavailable=e=>{if(e.data&&e.data.size)C.chunks.push(e.data)};C.rec.onstop=()=>{C.blob=C.chunks.length?new Blob(C.chunks,{type:C.rec.mimeType||mt||'video/mp4'}):null;review()};C.rec.start(250)}
  C.state='rec';$('cam').classList.add('recording');$('camMsg').textContent='Drink!';C.t0=performance.now();tick();
  bot('<button class="big stop" id="cStopB">Stop</button>');$('cStopB').onclick=stopLive}
-function stopLive(){cancelAnimationFrame(C.raf);C.secs=(performance.now()-C.t0)/1000;camT(C.secs);$('cam').classList.remove('recording');bot('');$('camMsg').textContent='Saving clip…';
+function stopLive(){grabFrame().then(b=>{C.frame=b});cancelAnimationFrame(C.raf);C.secs=(performance.now()-C.t0)/1000;camT(C.secs);$('cam').classList.remove('recording');bot('');$('camMsg').textContent='Saving clip…';
  if(C.rec&&C.rec.state!=='inactive')C.rec.stop();else review()}
 function noCam(){C.state='nocam';setVideo(null);
  $('camMsg').textContent="Tap Open camera and record yourself drinking. When it plays back, tap Start as you begin and Stop when the glass is empty.";
@@ -773,8 +785,8 @@ $('camFile').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.val
  C.state='mark';setVideo(C.url,{controls:true});$('camV').loop=false;camT(0);
  $('camMsg').textContent='Play it back. Tap Start when the drink hits your lips and Stop when it’s empty. Or just use the whole clip length.';
  bot('<button id="mkB" class="go">Start</button><button id="lenB">Use clip length</button>');
- let t0=null;$('mkB').onclick=()=>{const v=$('camV');if(t0===null){t0=v.currentTime;if(v.paused)v.play().catch(()=>{});$('mkB').textContent='Stop';$('mkB').classList.remove('go')}else{C.secs=Math.max(.01,v.currentTime-t0);v.pause();review()}};
- $('lenB').onclick=()=>{const d=$('camV').duration;C.secs=isFinite(d)?d:0;review()}};
+ let t0=null;$('mkB').onclick=()=>{const v=$('camV');if(t0===null){t0=v.currentTime;if(v.paused)v.play().catch(()=>{});$('mkB').textContent='Stop';$('mkB').classList.remove('go')}else{C.secs=Math.max(.01,v.currentTime-t0);v.pause();grabFrame().then(b=>{C.frame=b});review()}};
+ $('lenB').onclick=()=>{const d=$('camV').duration;C.secs=isFinite(d)?d:0;grabFrame().then(b=>{C.frame=b});review()}};
 function swReady(){C.state='sw';C.blob=null;setVideo(null);camT(0);$('camMsg').textContent='No video, just the clock. Tap start and drink.';
  bot('<button class="big" id="cGoB">Start</button>');$('cGoB').onclick=()=>countdown(()=>{C.state='swrec';$('camMsg').textContent='Drink!';C.t0=performance.now();tick();
   bot('<button class="big stop" id="cStopB">Stop</button>');$('cStopB').onclick=()=>{cancelAnimationFrame(C.raf);C.secs=(performance.now()-C.t0)/1000;review()}})}
@@ -785,10 +797,40 @@ function review(){C.state='review';stopStream();camT(C.secs);
  $('rtB').onclick=()=>{freeUrl();C.blob=null;if(C.live)openCam(C.type,C.bar);else noCam()};
  $('svB').onclick=async()=>{const btn=$('svB');btn.disabled=true;btn.textContent='Saving…';let clip=null;
   if(C.blob){clip='c'+Date.now();try{await DB.put(clip,C.blob)}catch(e){clip=null;toast('Not enough space to keep the video. Time saved.')}}
-  closeCam();addDrink(C.type,C.bar,{secs:+fmtS(C.secs),clip})}}
-function closeCam(){C.state='';clearInterval(C.iv);cancelAnimationFrame(C.raf);if(C.rec&&C.rec.state!=='inactive'){C.rec.onstop=null;try{C.rec.stop()}catch(e){}}stopStream();setVideo(null);freeUrl();$('cam').classList.remove('on','recording')}
+  const ex={secs:+fmtS(C.secs),clip},{type,bar}=C;
+  if(C.frame){let photo='p'+Date.now();try{await DB.put(photo,C.frame)}catch(e){photo=null}C.state='';closeCam();addDrink(type,bar,{...ex,photo})}
+  else{freeUrl();openPhoto(type,bar,ex)}}}
+/* photo with every drink */
+function showImg(u){const i=$('camI');if(u){i.src=u;i.classList.add('on')}else{i.classList.remove('on');i.removeAttribute('src')}}
+function setPhoto(b){if(C.purl)URL.revokeObjectURL(C.purl);C.pblob=b||null;C.purl=b?URL.createObjectURL(b):'';showImg(C.purl||null)}
+function grabFrame(){const v=$('camV'),w0=v.videoWidth,h0=v.videoHeight;if(!w0||!h0)return Promise.resolve(null);
+ const k=Math.min(1,1280/Math.max(w0,h0)),cv=document.createElement('canvas');cv.width=Math.round(w0*k);cv.height=Math.round(h0*k);
+ try{cv.getContext('2d').drawImage(v,0,0,cv.width,cv.height)}catch(e){return Promise.resolve(null)}return new Promise(r=>cv.toBlob(b=>r(b),'image/jpeg',.82))}
+async function openPhoto(type,bar,ex){Object.assign(C,{type,bar:bar||'',ex:ex||null,state:'photo'});setPhoto(null);
+ $('camLbl').innerHTML=`${esc(type)}<small>${bar?esc(bar):'No bar picked'}</small>`;$('cam').classList.add('on','photo');$('cam').classList.remove('recording');
+ $('camMsg').textContent='Starting camera…';bot('');setVideo(null);
+ try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;
+  if(document.featurePolicy&&document.featurePolicy.allowsFeature&&!document.featurePolicy.allowsFeature('camera'))throw 0;
+  await getCam();C.live=true;photoReady()}
+ catch(e){stopStream();C.live=false;photoNoCam()}}
+function photoReady(){C.state='photo';setPhoto(null);$('camMsg').textContent=`Snap a picture with your ${C.type.toLowerCase()} to log it.`;
+ bot('<span class="sp"></span><button class="big shut" id="cShB" aria-label="Take photo"></button>'+FLIPB);$('cShB').onclick=snap;$('cFlB').onclick=flipCam}
+async function snap(){const b=await grabFrame();if(!b){toast('Camera is not ready yet. Try again.');return}photoReview(b)}
+function photoNoCam(){C.state='photo';setPhoto(null);$('camMsg').textContent=`Take a picture with your ${C.type.toLowerCase()} to log it.`;bot('<label class="go" for="camPhoto">Take photo</label>')}
+$('camPhoto').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;let b=f;
+ try{const bm=await createImageBitmap(f),k=Math.min(1,1280/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);b=await new Promise(r=>cv.toBlob(x=>r(x||f),'image/jpeg',.82))}catch(_){}
+ photoReview(b)};
+function photoReview(b){C.state='preview';setPhoto(b);$('camMsg').textContent='';
+ bot('<button id="rtB">Retake</button><button class="save" id="svB">Save</button>');
+ $('rtB').onclick=()=>{if(C.live)photoReady();else{photoNoCam();$('camPhoto').click()}};
+ $('svB').onclick=async()=>{const btn=$('svB');btn.disabled=true;btn.textContent='Saving…';const ex=C.ex||{},{type,bar}=C;let photo='p'+Date.now();
+  try{await DB.put(photo,C.pblob)}catch(e){photo=null}C.state='';closeCam();addDrink(type,bar,{...ex,photo});if(!photo)setTimeout(()=>toast('Logged, but there was no space to keep the photo.'),2300)}}
+async function viewPhoto(x){C.state='view';setVideo(null);$('camLbl').innerHTML=`${esc(x.type)}<small>${x.bar?esc(x.bar)+' · ':''}${fmtT(x.t)}</small>`;
+ $('cam').classList.add('on','photo');$('camMsg').textContent='';bot('');
+ try{const b=await DB.get(x.photo);if(!b)throw 0;setPhoto(b)}catch(e){$('camMsg').textContent='This photo is no longer on this device.'}}
+function closeCam(){if(C.state==='photo'||C.state==='preview'){if(C.ex&&C.ex.clip)DB.del(C.ex.clip);toast('Not logged. Every drink needs a photo.')}C.ex=null;setPhoto(null);$('cam').classList.remove('photo');C.state='';clearInterval(C.iv);cancelAnimationFrame(C.raf);if(C.rec&&C.rec.state!=='inactive'){C.rec.onstop=null;try{C.rec.stop()}catch(e){}}stopStream();setVideo(null);freeUrl();$('cam').classList.remove('on','recording')}
 $('camX').onclick=closeCam;
-async function playClip(x){Object.assign(C,{state:'view'});$('camLbl').innerHTML=`${esc(x.type)} · ${fmtS(x.secs)} s<small>${x.bar?esc(x.bar)+' · ':''}${fmtT(x.t)}</small>`;
+async function playClip(x){Object.assign(C,{state:'view'});setPhoto(null);$('cam').classList.remove('photo');$('camLbl').innerHTML=`${esc(x.type)} · ${fmtS(x.secs)} s<small>${x.bar?esc(x.bar)+' · ':''}${fmtT(x.t)}</small>`;
  camT(x.secs);$('camMsg').textContent='';bot('');$('cam').classList.add('on');
  try{const b=await DB.get(x.clip);if(!b)throw 0;freeUrl();C.url=URL.createObjectURL(b);setVideo(C.url,{controls:true,muted:false});$('camT').innerHTML=''}catch(e){$('camMsg').textContent='This clip is no longer on this device.'}}
 const bestTime=bar=>{const t=LOG.filter(x=>x.secs&&(!bar||x.bar===bar)).map(x=>x.secs);return t.length?Math.min(...t):0};
