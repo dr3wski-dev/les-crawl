@@ -198,40 +198,15 @@ button{cursor:pointer;touch-action:manipulation}
 #toast button{border:0;background:none;color:var(--acc);font-weight:700;font-size:14px;margin-left:12px;padding:0}
 </style>
 <style>
-#party{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:min(370px,calc(100vw - 24px));border-radius:18px;z-index:9;padding:16px;display:none}
-#party.on{display:block;animation:up .2s ease-out}
-#party h3{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em}
-#party .sub{color:var(--sub);font-size:14px;margin-top:2px}
-#party .x{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;border:0;background:var(--fill);color:var(--sub);font-size:18px;line-height:1}
-#party ol{list-style:none;margin:12px 0 0;padding:0;position:relative}
-#party ol::before{content:"";position:absolute;left:15px;top:22px;bottom:22px;width:4px;border-radius:2px;background:var(--acc)}
-#party li button{width:100%;display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;text-align:left;border:0;background:none;padding:7px 0;min-height:50px;border-radius:12px}
-#party li button:hover{background:var(--fill)}
-#party li i{width:18px;height:18px;border-radius:50%;background:var(--card);border:4px solid var(--acc);margin-left:8px;position:relative;z-index:1}
-#party li b{display:block;font-weight:600}#party li small{display:block;color:var(--sub);font-size:13px}
-#party li .tr{font-size:12px;font-weight:700;color:var(--acc);background:var(--accbg);border-radius:10px;padding:2px 8px;white-space:nowrap;margin-right:6px}
-#party .ride{width:100%;height:46px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-weight:600;font-size:15px;margin-top:10px}
 #ride{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);z-index:12;border-radius:22px;padding:6px 6px 6px 14px;display:none;align-items:center;gap:10px;font-weight:600;font-size:14px;white-space:nowrap}
 #ride.on{display:flex}#ride button{border:0;border-radius:16px;background:var(--acc);color:#fff;font-weight:700;font-size:13px;height:32px;padding:0 12px}
-@media(max-width:600px){#party{left:8px;right:8px;width:auto}}
 </style>
-<div id="party" class="glass" role="dialog" aria-labelledby="pTitle">
-  <button class="x" id="pX" aria-label="Close">×</button>
-  <h3 id="pTitle">The Party Line</h3>
-  <div class="sub">From the crawl to Elea to Nick's House</div>
-  <ol id="pStops">
-    <li><button data-s="les"><i></i><span><b>Delancey St–Essex St</b><small>The crawl</small></span><span class="tr" hidden></span></button></li>
-    <li><button data-s="elea"><i></i><span><b>86 St · Elea</b><small>Upper West Side</small></span><span class="tr" hidden></span></button></li>
-    <li><button data-s="nick"><i></i><span><b>Ardsley · Nick's House</b><small>Last stop: the party</small></span><span class="tr" hidden></span></button></li>
-  </ol>
-  <button class="ride" id="pRide">Ride the train</button>
-</div>
 <div id="ride" class="glass" role="status"><span id="rideT">Riding the Party Line</span><button id="rideX">Stop</button></div>
 <div id="mctl">
   <div class="grp glass"><button id="compass" aria-label="Reset to north"><svg viewBox="0 0 24 24"><path d="M12 3l3.5 9h-7z" fill="#e5484d"/><path d="M12 21l-3.5-9h7z" fill="currentColor" opacity=".45"/></svg></button><button id="dim" aria-label="Toggle 3D">2D</button></div>
   <div class="grp glass"><button id="zin" aria-label="Zoom in"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" aria-label="Zoom out"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button></div>
   <div class="grp glass"><button id="snowB" aria-label="Toggle snow" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></svg></button><button id="fit" aria-label="Show all bars"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
-  <div class="grp glass"><button id="trainB" aria-label="The Party Line train" style="color:var(--acc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M9 20l-2 2M15 20l2 2"/><circle cx="9" cy="13" r=".8" fill="currentColor"/><circle cx="15" cy="13" r=".8" fill="currentColor"/></svg></button></div>
+  <div class="grp glass"><button id="trainB" aria-label="Ride the Party Line train" style="color:var(--acc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M9 20l-2 2M15 20l2 2"/><circle cx="9" cy="13" r=".8" fill="currentColor"/><circle cx="15" cy="13" r=".8" fill="currentColor"/></svg></button></div>
 </div>
 <div id="toast" class="glass" role="status"></div>
 <style>
@@ -448,16 +423,17 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)
 
 /* ---------- camera ---------- */
 const view={x:-20,z:-60,d:1900,yaw:-.32,pitch:.9};let dirty=1,anim=null;
-function updCam(){const sp=Math.sin(view.pitch),cp=Math.cos(view.pitch);cam.position.set(view.x+view.d*sp*Math.sin(view.yaw),view.d*cp,view.z+view.d*sp*Math.cos(view.yaw));cam.lookAt(view.x,0,view.z);cam.updateMatrixWorld();scene.fog.near=Math.max(1800,view.d*.9);scene.fog.far=Math.max(5200,view.d*2.8);const nr=Math.max(5,view.d*.04);if(Math.abs(cam.near-nr)>1){cam.near=nr;cam.updateProjectionMatrix()}dirty=1}
+function updCam(){const P=view.d>2500?Math.min(view.pitch,Math.max(.45,.9-(view.d-2500)/3500*.45)):view.pitch,sp=Math.sin(P),cp=Math.cos(P);cam.position.set(view.x+view.d*sp*Math.sin(view.yaw),view.d*cp,view.z+view.d*sp*Math.cos(view.yaw));cam.lookAt(view.x,0,view.z);cam.updateMatrixWorld();scene.fog.near=Math.max(1800,view.d*.9);scene.fog.far=Math.max(5200,view.d*2.8);const nr=Math.max(5,view.d*.04);if(Math.abs(cam.near-nr)>1){cam.near=nr;cam.updateProjectionMatrix()}dirty=1}
 const ray=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),v2=new THREE.Vector2(),hitP=new THREE.Vector3();
-function groundAt(sx,sy){v2.set(sx/innerWidth*2-1,-(sy/innerHeight)*2+1);ray.setFromCamera(v2,cam);const h=ray.ray.intersectPlane(plane,hitP);return h&&ray.ray.direction.y<-.05?{x:h.x,z:h.z}:null}
-function clampView(){view.x=Math.max(UMIN-300,Math.min(UMAX+500,view.x));view.z=Math.max(-NORTH,Math.min(-VMIN+300,view.z));view.d=Math.max(110,Math.min(6000,view.d));view.pitch=Math.max(0,Math.min(1.15,view.pitch))}
+function groundAt(sx,sy){v2.set(sx/innerWidth*2-1,-(sy/innerHeight)*2+1);ray.setFromCamera(v2,cam);const h=ray.ray.intersectPlane(plane,hitP);return h&&ray.ray.direction.y<-.12?{x:h.x,z:h.z}:null}
+const nearV=q=>q&&Math.hypot(q.x-view.x,q.z-view.z)<Math.max(400,view.d*1.6);
+function clampView(){view.x=Math.max(UMIN-300,Math.min(UMAX+500,view.x));view.z=Math.max(-NORTH,Math.min(900,view.z));view.d=Math.max(110,Math.min(6000,view.d));view.pitch=Math.max(0,Math.min(1.15,view.pitch))}
 function flyTo(to,ms=650){const from={...view};if(to.yaw!==undefined){let dy=to.yaw-from.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));to.yaw=from.yaw+dy}
  const dist=Math.hypot((to.x??from.x)-from.x,(to.z??from.z)-from.z);let arc=0;if(dist>1600){ms=Math.min(2800,900+dist*.22);arc=Math.min(3500,dist*.45)}
  anim={from,to:{...from,...to},t0:performance.now(),ms,arc}}
 function stepAnim(now){if(!anim)return;let t=Math.min(1,(now-anim.t0)/anim.ms);const e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
  for(const k in anim.to)view[k]=anim.from[k]+(anim.to[k]-anim.from[k])*e;if(anim.arc)view.d+=Math.sin(Math.PI*e)*anim.arc;updCam();if(t>=1)anim=null}
-function zoomAt(f,sx,sy){const g0=groundAt(sx,sy);view.d*=f;clampView();updCam();const g1=groundAt(sx,sy);if(g0&&g1){view.x+=g0.x-g1.x;view.z+=g0.z-g1.z;clampView();updCam()}}
+function zoomAt(f,sx,sy){const g0=groundAt(sx,sy);view.d*=f;clampView();updCam();const g1=groundAt(sx,sy);if(f<=1&&nearV(g0)&&nearV(g1)){view.x+=g0.x-g1.x;view.z+=g0.z-g1.z;clampView();updCam()}}
 function fitAll(){flyTo({x:-20,z:-60,d:innerWidth<600?2600:1900})}
 
 /* ---------- gestures ---------- */
@@ -468,10 +444,10 @@ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);anim=nul
 cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p||!g)return;const px=p.x,py=p.y;p.x=e.clientX;p.y=e.clientY;
  if(Math.hypot(e.clientX-g.sx,e.clientY-g.sy)>6)g.moved=1;
  if(ptr.size===2){const[a,b]=[...ptr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),an=Math.atan2(b.y-a.y,b.x-a.x),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;
-  const g0=groundAt(g.cx,g.cy);view.d*=g.d/d;view.yaw+=an-g.a;clampView();updCam();const g1=groundAt(cx,cy);if(g0&&g1){view.x+=g0.x-g1.x;view.z+=g0.z-g1.z}
+  const g0=groundAt(g.cx,g.cy),zo=g.d/d>1.001;view.d*=g.d/d;view.yaw+=an-g.a;clampView();updCam();const g1=groundAt(cx,cy);if(!zo&&nearV(g0)&&nearV(g1)){view.x+=g0.x-g1.x;view.z+=g0.z-g1.z}
   clampView();updCam();g.d=d;g.a=an;g.cx=cx;g.cy=cy;return}
  if(g.rot){view.yaw-=(e.clientX-px)*.006;view.pitch-=(e.clientY-py)*.005;clampView();updCam();return}
- const a=groundAt(px,py),b=groundAt(e.clientX,e.clientY);if(a&&b){view.x+=a.x-b.x;view.z+=a.z-b.z;clampView();updCam()}});
+ const a=groundAt(px,py),b=groundAt(e.clientX,e.clientY);if(nearV(a)&&nearV(b)){view.x+=a.x-b.x;view.z+=a.z-b.z;clampView();updCam()}});
 const end=e=>{ptr.delete(e.pointerId);if(g&&!g.moved&&ptr.size===0&&e.type==='pointerup'){if(PARTY.hit(e.clientX,e.clientY))PARTY.startRide();else select(null)}
  if(ptr.size===1){const[q]=[...ptr.values()];g={moved:1,sx:q.x,sy:q.y}}if(!ptr.size)g=null};
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
@@ -631,16 +607,13 @@ const PARTY=(()=>{
  const at=(d)=>Math.max(0,Math.min(TLEN,d))/TLEN,tp=new THREE.Vector3(),tq=new THREE.Vector3();
  function place(){parts.forEach((g,i)=>{const d=s-i*GAP,u=at(d);TRACK.getPointAt(u,tp);TRACK.getPointAt(at(d+2),tq);g.position.set(tp.x,0,tp.z);g.lookAt(tq.x,0,tq.z);if(i===4)g.rotateY(Math.PI)})}
  place();
- const $p=document.getElementById('party');
  function nearest(){let b=STOPS[0],m=1e9;STOPS.forEach(t=>{const d=Math.abs(t.s-s);if(d<m){m=d;b=t}});return b}
- function stopLine(){const n=nearest(),here=Math.abs(n.s-s)<3;document.querySelectorAll('#pStops .tr').forEach(el=>{const k=el.parentElement.dataset.s;el.hidden=!(here?k===n.k:k===STOPS[next].k);el.textContent=here?'Train here':'Next stop'})}
  return{
   hit(x,y){const W=innerWidth,H=innerHeight;return parts.some(g=>{pv.set(g.position.x,6,g.position.z).project(cam);return pv.z<1&&Math.hypot((pv.x+1)/2*W-x,(1-pv.y)/2*H-y)<38})},
-  startRide(){riding=true;anim=null;ryaw=view.yaw;document.getElementById('ride').classList.add('on');this.close();select(null)},
+  startRide(){riding=true;anim=null;ryaw=view.yaw;document.getElementById('ride').classList.add('on');select(null)},
   stopRide(){if(!riding)return;riding=false;document.getElementById('ride').classList.remove('on')},
-  open(){select(null);closePanels();$p.classList.add('on');stopLine();document.body.classList.add('card');document.body.style.setProperty('--ch',$p.offsetHeight+'px')},
-  close(){if(!$p.classList.contains('on'))return;$p.classList.remove('on');if(!sel)document.body.classList.remove('card')},
-  get on(){return $p.classList.contains('on')},
+  close(){},
+  get riding(){return riding},
   step(T,dt){
    // move: ease out of and into each stop, wait, then head to the next one
    if(wait>0){wait-=dt}else{const tgt=STOPS[next].s,rem=Math.abs(tgt-s),v=Math.min(VMAXT,Math.sqrt(2*ACC*rem)+3);
@@ -651,7 +624,6 @@ const PARTY=(()=>{
    smoke.forEach(o=>{if(o.t>=1)return;o.t+=dt*.55;o.p.position.y+=dt*9;const k=3+o.t*14;o.p.scale.set(k,k,1);o.p.material.opacity=.75*(1-o.t)});
    puffs.forEach(p=>{p.userData.t=(p.userData.t+dt*.18)%1;const t=p.userData.t;p.position.set(8+t*4,22+t*26,-3-t*2);const k=3+t*9;p.scale.set(k,k,1);p.material.opacity=.7*(1-t)});
    if(Math.floor(T*3)!==Math.floor((T-dt)*3)){for(let i=0;i<NB.length;i++){const f=rnd()<.25?.3:1,c=NB[i];lc[i*3]=c.r*f;lc[i*3+1]=c.g*f;lc[i*3+2]=c.b*f}lg.attributes.color.needsUpdate=true}
-   if($p.classList.contains('on')&&Math.floor(T)!==Math.floor(T-dt))stopLine();
    if(riding){const m=parts[2].position,f=parts[dir>0?0:4].position,hx=f.x-m.x,hz=f.z-m.z,want=Math.atan2(-hx,-hz);let dy=want-ryaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));ryaw+=dy*Math.min(1,dt*1.5);
     view.x+=(m.x-view.x)*Math.min(1,dt*4);view.z+=(m.z-view.z)*Math.min(1,dt*4);view.yaw=ryaw;view.d+=(230-view.d)*Math.min(1,dt*2);view.pitch+=(1.1-view.pitch)*Math.min(1,dt*2);updCam();
     document.getElementById('rideT').textContent=wait>0?'Stopped at '+nearest().name:'Next stop: '+STOPS[next].name}}}
@@ -872,10 +844,7 @@ function select(b,fly){sel=b;pinEls.forEach(el=>el.classList.toggle('sel',b&&+el
  renderList();dirty=1}
 function renderCard(){if(!sel)return;setCounts('cGrid',x=>x.bar===sel.name);const n=countAt(sel.name),bt=bestTime(sel.name);const qd=qLoad().filter(x=>x.bar===sel.name).length;$('cHere').textContent=[n?`${n} ${n===1?'drink':'drinks'} here tonight`:'',bt?'fastest '+bt.toFixed(2)+' s':'',qd?qd+(qd===1?' side quest':' side quests')+' done':''].filter(Boolean).join(' · ')}
 $('cX').onclick=()=>select(null);
-$('trainB').onclick=()=>PARTY.on?PARTY.close():PARTY.open();$('pX').onclick=()=>PARTY.close();
-$('pRide').onclick=()=>PARTY.startRide();$('rideX').onclick=()=>PARTY.stopRide();
-$('pStops').onclick=e=>{const b=e.target.closest('button[data-s]');if(!b)return;const k=b.dataset.s;PARTY.stopRide();
- if(k==='les'){PARTY.close();fitAll()}else select(BARS.find(x=>x.xtra===k),true)};
+$('trainB').onclick=()=>PARTY.riding?PARTY.stopRide():PARTY.startRide();$('rideX').onclick=()=>PARTY.stopRide();
 $('cLog').onclick=()=>$('cGrid').classList.toggle('on');
 $('cQuest').onclick=()=>{if(sel)openWheel(sel)};
 let tt;function toast(s,undo){const t=$('toast');t.textContent=s;if(undo){const u=document.createElement('button');u.textContent='Undo';u.onclick=()=>{clearTimeout(tt);t.classList.remove('on');undo()};t.appendChild(u)}t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),undo?4000:2200)}
