@@ -206,7 +206,7 @@ button{cursor:pointer;touch-action:manipulation}
 #log .play svg{width:14px;height:14px}
 #cam{position:fixed;inset:0;z-index:60;background:#000;color:#fff;display:none;overflow:hidden}
 #cam.on{display:block}
-#cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
 #cam video.mir{transform:scaleX(-1)}
 #cam .shade{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.55),transparent 28%,transparent 62%,rgba(0,0,0,.7));pointer-events:none}
 #cam .ctop{position:absolute;top:calc(12px + env(safe-area-inset-top));left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
@@ -223,6 +223,8 @@ button{cursor:pointer;touch-action:manipulation}
 #cam .cb .go{background:#ff3b30}#cam .cb .save{background:#fff;color:#111}
 #cam .cb .big{width:84px;height:84px;flex:none;border-radius:50%;padding:0;border:5px solid #fff;background:#ff3b30;font-size:15px;max-width:none}
 #cam .cb .big.stop{background:#fff;color:#ff3b30}
+#cam .cb .flip,#cam .cb .sp{width:52px;height:52px;flex:none;border-radius:50%;padding:0;max-width:none}#cam .cb .sp{visibility:hidden}
+#cam .cb .flip svg{width:24px;height:24px}
 </style>
 <style>
 #wheel{position:fixed;inset:0;z-index:55;background:rgba(10,12,18,.55);display:none;place-items:center;padding:16px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -559,7 +561,7 @@ const camOn=()=>$('dCam').checked;
 let camPref=false;try{camPref=localStorage.getItem('lescrawl.cam')==='1'}catch(e){}
 $('dCam').checked=$('cCam').checked=camPref;
 ['dCam','cCam'].forEach(id=>$(id).onchange=e=>{$('dCam').checked=$('cCam').checked=e.target.checked;try{localStorage.setItem('lescrawl.cam',e.target.checked?'1':'0')}catch(_){}});
-const C={type:'',bar:'',stream:null,rec:null,chunks:[],blob:null,secs:0,t0:0,raf:0,url:'',live:false,state:''};
+const C={facing:'user',type:'',bar:'',stream:null,rec:null,chunks:[],blob:null,secs:0,t0:0,raf:0,url:'',live:false,state:''};
 const fmtS=s=>s.toFixed(2);
 function camT(s){$('camT').innerHTML=fmtS(s)+'<small>s</small>'}
 function tick(){C.secs=(performance.now()-C.t0)/1000;camT(C.secs);C.raf=requestAnimationFrame(tick)}
@@ -573,11 +575,18 @@ async function openCam(type,bar){Object.assign(C,{type,bar:bar||'',blob:null,sec
  $('camMsg').textContent='Starting camera…';bot('');setVideo(null);
  try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder)throw 0;
   if(document.featurePolicy&&document.featurePolicy.allowsFeature&&!document.featurePolicy.allowsFeature('camera'))throw 0;
-  C.stream=await Promise.race([navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:1280}},audio:false}),new Promise((_,r)=>setTimeout(()=>r(0),6000))]);
-  C.live=true;setVideo(C.stream,{mirror:true});liveReady()}
+  await getCam();
+  C.live=true;liveReady()}
  catch(e){stopStream();C.live=false;noCam()}}
+async function getCam(){stopStream();
+ C.stream=await Promise.race([navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:C.facing}},audio:false}),new Promise((_,r)=>setTimeout(()=>r(0),6000))]);
+ const tr=C.stream.getVideoTracks()[0];try{const cap=tr.getCapabilities&&tr.getCapabilities();if(cap&&cap.zoom)await tr.applyConstraints({advanced:[{zoom:cap.zoom.min}]})}catch(e){}
+ setVideo(C.stream,{mirror:C.facing==='user'})}
+async function flipCam(){if(C.state!=='ready')return;const old=C.facing;C.facing=old==='user'?'environment':'user';$('camMsg').textContent='Switching camera…';
+ try{await getCam()}catch(e){C.facing=old;try{await getCam()}catch(_){stopStream();C.live=false;return noCam()}}
+ liveReady()}
 function liveReady(){C.state='ready';$('camMsg').textContent='Tap start, then drink. Tap stop the second the glass is empty.';camT(0);
- bot('<button class="big" id="cGoB">Start</button>');$('cGoB').onclick=()=>countdown(startLive)}
+ bot('<span class="sp"></span><button class="big" id="cGoB">Start</button><button class="flip" id="cFlB" aria-label="Flip camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="M9 13a3 3 0 0 1 5.2-2M15 13a3 3 0 0 1-5.2 2"/><path d="M14.5 9.5v1.7h-1.7M9.5 16.5v-1.7h1.7"/></svg></button>');$('cGoB').onclick=()=>countdown(startLive);$('cFlB').onclick=flipCam}
 function countdown(then){C.state='count';bot('');$('camMsg').textContent='Get ready';let n=3;$('camT').textContent=n;
  const iv=setInterval(()=>{n--;if(n>0)$('camT').textContent=n;else{clearInterval(iv);if(C.state==='count')then()}},800);C.iv=iv}
 function startLive(){C.chunks=[];const mt=['video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m));
