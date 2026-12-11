@@ -307,17 +307,18 @@ const BARS=[
 ].map((b,i)=>({i,name:b[0],addr:b[1],u:b[2],v:b[3],h:b[4]||0}));
 $('nBars').textContent=BARS.length;
 
-const NS=[['Lafayette St',-800,9,-1080,1220],['Mulberry St',-720,7,-1080,250],['Mott St',-635,7,-1080,250],['Elizabeth St',-550,7,-1080,250],
+const NS=[['Greene St',-1120,7,-1260,1480],['Mercer St',-1045,7,-1260,1480],['Broadway',-965,12,-1260,1480,1],['Crosby St',-880,7,-790,700],['Lafayette St',-800,9,-1260,1480],['Mulberry St',-720,7,-1080,250],['Mott St',-635,7,-1080,250],['Elizabeth St',-550,7,-1080,250],
 ['Chrystie St',-350,9,-800,250],['2nd Ave',-350,11,250,1220,1],['Forsyth St',-265,7,-800,250],['Eldridge St',-190,7,-1080,250],
 ['Allen St',-100,15,-790,250,1],['Pike St',-100,13,-1080,-790,1],['1st Ave',-100,11,250,1220,1],['Orchard St',10,7,-1080,250],['Ludlow St',85,7,-1080,250],
 ['Essex St',160,9,-790,250],['Rutgers St',160,9,-1080,-790],['Avenue A',160,11,250,1220,1],['Norfolk St',225,7,-1080,250],['Suffolk St',285,7,-1080,250],
 ['Clinton St',345,8,-1080,250],['Avenue B',345,11,250,1220,1],['Attorney St',415,7,-1080,250],['Ridge St',485,7,-1080,250],
-['Pitt St',555,8,-1080,250],['Avenue C',555,11,250,1220,1]].map(s=>({name:s[0],u:s[1],hw:s[2],v0:s[3],v1:s[4],major:!!s[5]}));
-const EW=[['Henry St',-1030,7],['East Broadway',-950,9],['Division St',-870,7],['Canal St',-790,14,1],['Hester St',-600,7],['Grand St',-400,9],['Broome St',-280,7],['Delancey St',-170,19,1],['Rivington St',20,7],['Stanton St',135,7],['E Houston St',250,18,1],['E 1st St',330,7],['E 2nd St',410,7],['E 3rd St',490,7],['E 4th St',570,7],['E 5th St',640,7],['E 6th St',705,7],['E 7th St',770,7],['St Marks Pl',850,7],['E 9th St',930,7],['E 10th St',1010,7],['E 11th St',1090,7],['E 12th St',1170,7]]
-.map(s=>({name:s[0],v:s[1],hw:s[2],major:!!s[3]}));
-const BOW=[[-430,-1130],[-430,-120],[-520,290],[-560,560],[-560,1270]],BHW=13;
+['Pitt St',555,8,-1080,250],['Avenue C',555,11,250,1480,1],['Columbia St',660,8,-1080,250],['Avenue D',660,11,250,1480,1]]
+.map(s=>({name:s[0],u:s[1],hw:s[2]*1.35,v0:s[3]<=-1080?-1260:s[3],v1:s[4]>=1220?1480:s[4],major:!!s[5]}));
+const EW=[['Cherry St',-1190,7],['Madison St',-1110,7],['Henry St',-1030,7],['East Broadway',-950,9],['Division St',-870,7],['Canal St',-790,14,1],['Hester St',-600,7],['Grand St',-400,9],['Broome St',-280,7],['Delancey St',-170,19,1],['Rivington St',20,7],['Stanton St',135,7],['E Houston St',250,18,1],['E 1st St',330,7],['E 2nd St',410,7],['E 3rd St',490,7],['E 4th St',570,7],['E 5th St',640,7],['E 6th St',705,7],['E 7th St',770,7],['St Marks Pl',850,7],['E 9th St',930,7],['E 10th St',1010,7],['E 11th St',1090,7],['E 12th St',1170,7],['E 13th St',1250,7],['E 14th St',1330,14,1],['E 15th St',1410,7]]
+.map(s=>({name:s[0],v:s[1],hw:s[2]*1.35,major:!!s[3]}));
+const BOW=[[-430,-1310],[-430,-120],[-520,290],[-560,560],[-560,1550]],BHW=13*1.35;
 const bowU=v=>{for(let i=0;i<BOW.length-1;i++){const a=BOW[i],b=BOW[i+1];if(v<=b[1]){const t=(v-a[1])/(b[1]-a[1]);return a[0]+(b[0]-a[0])*Math.max(0,Math.min(1,t))}}return BOW[BOW.length-1][0]};
-const UMIN=-860,UMAX=640,VMIN=-1120,VMAX=1250,SW=4;
+const UMIN=-1190,UMAX=770,VMIN=-1300,VMAX=1480,SW=5;
 
 /* ---------- renderer & theme ---------- */
 const PAL={light:{sky:'#dbe3ec',road:'#cfd5de',major:'#e3dccd',block:'#f6f8fb',park:'#eef3f1',water:'#86aed3',side:'#c9b4a8',roof:'#ffffff'},
@@ -353,8 +354,8 @@ for(let i=0;i<vl.length-1;i++){
  for(let j=0;j<lines.length-1;j++){const L=lines[j],Rr=lines[j+1],u0=L.hi,u1=Rr.lo;if(u1-u0<8)continue;
   const iu0=u0+(L.edge?0:SW),iu1=u1-(Rr.edge?0:SW),park=L.name==='Chrystie St'&&Rr.name==='Forsyth St';
   cells.push({u0,u1,v0,v1,park});if(park)continue;
-  const W=iu1-iu0,D=iv1-iv0,nu=Math.max(1,Math.round(W/24)),nv=D>150?3:D>60?2:1;
-  for(let a=0;a<nu;a++)for(let b=0;b<nv;b++){let h=vm>250?12+rnd()*14:10+rnd()*20;if(rnd()<.06)h=38+rnd()*30;
+  const W=iu1-iu0,D=iv1-iv0,nu=Math.max(1,Math.round(W/32)),nv=D>150?3:D>60?2:1;
+  for(let a=0;a<nu;a++)for(let b=0;b<nv;b++){let h=vm>250?18+rnd()*20:16+rnd()*28;if(rnd()<.06)h=60+rnd()*45;
    lots.push({u0:iu0+W*a/nu+.8,u1:iu0+W*(a+1)/nu-.8,v0:iv0+D*b/nv+.8,v1:iv0+D*(b+1)/nv-.8,h,k:.86+rnd()*.14})}}}
 BARS.forEach(b=>{const L=lots.find(l=>b.u>=l.u0-1&&b.u<=l.u1+1&&b.v>=l.v0-1&&b.v<=l.v1+1);if(L){if(b.h)L.h=b.h;b.roof=L.h}else b.roof=0});
 
@@ -362,16 +363,16 @@ BARS.forEach(b=>{const L=lots.find(l=>b.u>=l.u0-1&&b.u<=l.u1+1&&b.v>=l.v0-1&&b.v
  for(let k=0;k<160;k++){let x,z;const r=rnd();
   if(r<.5){x=-3400+rnd()*2600;z=-3800+rnd()*2600}else if(r<.75){x=-2600+rnd()*1700;z=1100+rnd()*1600}else{x=-2800+rnd()*1950;z=-1000+rnd()*2000}
   if(x>UMIN-90&&z>-VMAX-60&&z<-VMIN+60)continue;const w=30+rnd()*45;bl.box(x,x+w,z,z+w,0,r<.5?50+rnd()*200:r<.75?60+rnd()*220:20+rnd()*40,.85+rnd()*.15)}
- for(let k=0;k<70;k++){const x=2000+rnd()*1500,z=-2400+rnd()*4400,w=30+rnd()*40;bl.box(x,x+w,z,z+w,0,15+rnd()*35,.88+rnd()*.12)}
+ for(let k=0;k<70;k++){const x=2150+rnd()*1500,z=-2400+rnd()*4400,w=30+rnd()*40;bl.box(x,x+w,z,z+w,0,15+rnd()*35,.88+rnd()*.12)}
  bl.box(-1500,-1440,-3600,-3540,0,300);bl.box(-1490,-1450,-3590,-3550,300,360);
  [[1000,1012],[1580,1592]].forEach(([a,b])=>{bl.box(a,b,145,152,0,92,.8);bl.box(a,b,188,195,0,92,.8);bl.box(a,b,145,195,86,90,.8)});
- bl.box(645,1950,152,188,38,41,.8);
+ bl.box(UMAX,2100,152,188,38,41,.8);
  bldMesh=bl.mesh(M.bld);bldB=bl;scene.add(bldMesh);
  const g=new THREE.Mesh(new THREE.PlaneGeometry(14000,14000),M.road);g.rotation.x=-Math.PI/2;scene.add(g);
- const w=new THREE.Mesh(new THREE.PlaneGeometry(1300,14000),M.water);w.rotation.x=-Math.PI/2;w.position.set(1350,.4,0);scene.add(w);
+ const w=new THREE.Mesh(new THREE.PlaneGeometry(1300,14000),M.water);w.rotation.x=-Math.PI/2;w.position.set(1450,.4,0);scene.add(w);
  const blk=new Builder(),prk=new Builder(),maj=new Builder();
  cells.forEach(c=>(c.park?prk:blk).box(c.u0,c.u1,-c.v1,-c.v0,0,.3));
- blk.box(-5000,UMIN,-5000,5000,0,.3);blk.box(UMIN,700,-5000,-VMAX,0,.3);blk.box(UMIN,700,-VMIN,5000,0,.3);blk.box(1950,6000,-5000,5000,0,.3);
+ blk.box(-5000,UMIN,-5000,5000,0,.3);blk.box(UMIN,800,-5000,-VMAX,0,.3);blk.box(UMIN,800,-VMIN,5000,0,.3);blk.box(2100,6000,-5000,5000,0,.3);
  NS.filter(s=>s.major).forEach(s=>maj.flat(s.u,-(s.v0+s.v1)/2,Math.PI/2,s.v1-s.v0,s.hw*2,.06));
  EW.filter(s=>s.major).forEach(s=>maj.flat((UMIN+UMAX)/2,-s.v,0,UMAX-UMIN,s.hw*2,.06));
  for(let i=0;i<BOW.length-1;i++){const a=BOW[i],b=BOW[i+1],dx=b[0]-a[0],dv=b[1]-a[1];maj.flat((a[0]+b[0])/2,-(a[1]+b[1])/2,Math.atan2(-dv,dx),Math.hypot(dx,dv)+BHW*2,BHW*2,.07)}
@@ -423,8 +424,8 @@ $('dim').onclick=()=>flyTo({pitch:view.pitch>.1?0:.9},500);$('fit').onclick=fitA
 const XMAS=(()=>{
  const glow=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
  // snow
- const SN=6200,sp=new Float32Array(SN*3),sv=new Float32Array(SN);
- for(let i=0;i<SN;i++){sp[i*3]=-1150+rnd()*2050;sp[i*3+1]=rnd()*450;sp[i*3+2]=-1350+rnd()*2550;sv[i]=5+rnd()*7}
+ const SN=8000,sp=new Float32Array(SN*3),sv=new Float32Array(SN);
+ for(let i=0;i<SN;i++){sp[i*3]=-1450+rnd()*2400;sp[i*3+1]=rnd()*450;sp[i*3+2]=-1550+rnd()*3000;sv[i]=5+rnd()*7}
  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
  const snow=new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:3.4,map:glow,transparent:true,depthWrite:false,opacity:.95}));snow.frustumCulled=false;scene.add(snow);
  // string lights along the big streets
@@ -703,7 +704,7 @@ $('snowB').onclick=()=>$('snowB').setAttribute('aria-pressed',XMAS.toggle());
 addEventListener('resize',resize);
 let lastT=performance.now(),TT=0;
 function frame(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;TT+=dt;stepAnim(now);XMAS.step(TT,dt);R.render(scene,cam);if(dirty){dirty=0;placeLabels(placeStations(placePins()));$('compass').firstChild.style.transform=`rotate(${view.yaw}rad)`;$('dim').textContent=view.pitch>.1?'2D':'3D'}requestAnimationFrame(frame)}
-function boot(){applyTheme();resize();if(innerWidth<600)view.d=2600;updCam();renderAll();$('loading').remove();requestAnimationFrame(frame)}
+function boot(){applyTheme();resize();view.d=innerWidth<600?2200:1700;updCam();renderAll();$('loading').remove();requestAnimationFrame(frame)}
 if(location.protocol==='https:'&&/github\.io$/.test(location.hostname)&&'serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 Promise.race([document.fonts?document.fonts.load('600 34px Inter'):0,new Promise(r=>setTimeout(r,2000))]).then(boot,boot);
 }
